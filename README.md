@@ -38,7 +38,7 @@ free API testing and credits that do not expire.
 ## Requirements
 
 - Keycloak 26.x (built and tested against 26.8.2), Java 17 or later.
-- A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/
+- A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/?utm_source=keycloak&utm_medium=readme&utm_campaign=integrations
 - A Transactional Sender ID for login codes (promotional Sender IDs are filtered for numbers on the
   do-not-disturb list).
 
