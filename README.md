@@ -97,7 +97,8 @@ phone attribute on the registration form. For LDAP, map it read-only from the di
 ### 3. The login flow
 
 1. Go to **Authentication**, open the **browser** flow and choose **Duplicate**.
-2. In the copy, find the step group that holds **Username Password Form** and click **Add step** there.
+2. In the copy, find the group that holds **Username Password Form** (its name ends with "forms"), press its **+** and
+   choose **Add execution** (some versions call it **Add step**).
 3. Choose **kwtSMS SMS code**, place it after **Username Password Form** and set it to **Required** (the step
    offers only Required and Disabled). It must come after the password step: placed first, it has no user yet and
    every login stops with "Invalid username or password" before the password page shows.
@@ -124,7 +125,7 @@ the phone number in plain text); keep it that way if you build your own version.
 | Max SMS per realm per hour | 200 | 1 to 10000, all users together, per clock hour. |
 | Test mode | off | Messages are queued, not delivered. |
 | SMS template (English) | `Your {realm} SMS code is {code}. It expires in {ttl_minutes} minutes.` | |
-| SMS template (Arabic) | `رمز التحقق لدخول {realm}: {code}، صالح لمدة {ttl_minutes} دقائق.` | Used for users whose language is Arabic. |
+| SMS template (Arabic) | `رمز التحقق لدخول {realm}: {code}. مدة الصلاحية (بالدقائق): {ttl_minutes}` | Used for users whose language is Arabic. |
 
 ### Limits and stolen passwords
 
