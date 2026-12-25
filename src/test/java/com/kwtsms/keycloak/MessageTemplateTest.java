@@ -1,8 +1,5 @@
 /*
  * FILE:      src/test/java/com/kwtsms/keycloak/MessageTemplateTest.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      Unit tests for picking the English or Arabic template by locale and filling the placeholders.
  * WHY:       The security rules of the SMS code step must hold without a running Keycloak; no network.
  * USAGE:     ./gradlew test

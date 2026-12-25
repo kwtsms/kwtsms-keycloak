@@ -1,8 +1,5 @@
 /*
  * FILE:      src/test/java/com/kwtsms/keycloak/StepSettingsTest.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      Unit tests for step settings defaults, clamping of out-of-range numbers and the country code list.
  * WHY:       The security rules of the SMS code step must hold without a running Keycloak; no network.
  * USAGE:     ./gradlew test
@@ -65,7 +62,7 @@ class StepSettingsTest {
         assertEquals("MY-SENDER", s.senderId);
     }
 
-    // 2026-11-09 23:37 +03 (onyx-fixes #1176, K4): "*" no longer allows every country.
+    // "*" no longer allows every country.
     @Test
     void starAllowsNoCountryButBlankKeepsTheDefault() {
         Map<String, String> c = new HashMap<>();
@@ -77,7 +74,7 @@ class StepSettingsTest {
         assertEquals(List.of("965"), StepSettings.from(c).allowedCountryCodes);
     }
 
-    // 2026-11-09 23:37 +03 (onyx-fixes #1176, K3): realm-wide ceiling, default 200, clamped 1 to 10000.
+    // realm-wide ceiling, default 200, clamped 1 to 10000.
     @Test
     void realmCeilingDefaultAndClamp() {
         assertEquals(200, StepSettings.from(null).maxPerRealmHour);
@@ -90,8 +87,8 @@ class StepSettingsTest {
         assertEquals(200, StepSettings.from(c).maxPerRealmHour);
     }
 
-    // 2026-11-09 23:53 +03 (onyx-fixes #1176, N1): per-IP throttle, clamped 1 to 10000.
-    // 2026-11-10 00:07 +03 (onyx-fixes #1176, C1): default 100 (was 20), mobile CGNAT puts many users on one IP.
+    // per-IP throttle, clamped 1 to 10000.
+    // default 100 (was 20), mobile CGNAT puts many users on one IP.
     @Test
     void ipThrottleDefaultAndClamp() {
         assertEquals(100, StepSettings.from(null).maxPerIpHour);

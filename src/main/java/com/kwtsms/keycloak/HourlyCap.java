@@ -1,18 +1,15 @@
 /*
  * FILE:      src/main/java/com/kwtsms/keycloak/HourlyCap.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4; rewritten onyx-fixes #1176
- * AUTHOR:    M Alhassoun
  * WHAT:      Hourly SMS caps (per user and per realm) kept in server-side storage: each SMS takes one numbered
  *            slot of the current clock hour, claimed with an atomic put-if-absent, so N slots mean at most N SMS.
- * WHY:       2026-11-09 23:37 +03 (onyx-fixes #1176, findings K1, K2, K3): the cap used to live in the user
+ * WHY:       the cap used to live in the user
  *            attribute kwtsms_sms_sent, which a read-only store (LDAP) cannot write and a user may be able to
  *            edit, and its read-modify-write let parallel logins pass together. The store behind this class is
  *            Keycloak's SingleUseObjectProvider (see SmsCodeAuthenticator), which users cannot reach, works for
  *            federated users, and is shared by every node of a cluster.
- *            2026-11-09 23:53 +03 (onyx-fixes #1176, N1, N2): a third scope per client IP, so one address cannot
+ *            a third scope per client IP, so one address cannot
  *            drain the realm ceiling; and slots taken for an SMS that was never sent can be released.
- *            2026-11-10 00:07 +03 (onyx-fixes #1176, C3): the IP key is normalized (IPv6 by its /64 prefix).
+ *            the IP key is normalized (IPv6 by its /64 prefix).
  * USAGE:     if (HourlyCap.tryTake(store, HourlyCap.userScope(realmId, userId), maxPerHour, now)) { send; }
  *            int refused = HourlyCap.takeAll(store, scopes, max, now, taken);   // -1 = every slot taken
  *            HourlyCap.releaseAll(store, taken, now);                          // the send failed
@@ -43,7 +40,7 @@ public final class HourlyCap {
         /** Write a hint value (best effort, may be lost or late). */
         void write(String key, String value, long lifespanSeconds);
 
-        /** Remove a claimed slot. 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): give back a slot not used. */
+        /** Remove a claimed slot. give back a slot not used. */
         void release(String key);
     }
 
@@ -59,8 +56,8 @@ public final class HourlyCap {
     }
 
     /**
-     * 2026-11-09 23:53 +03 (onyx-fixes #1176, N1): per client IP inside one realm.
-     * 2026-11-10 00:07 +03 (onyx-fixes #1176, C3): keyed by {@link #ipKey}, so an IPv6 client shares one bucket
+     * per client IP inside one realm.
+     * keyed by {@link #ipKey}, so an IPv6 client shares one bucket
      * with its whole /64.
      */
     public static String ipScope(String realmId, String ip) {
@@ -76,7 +73,7 @@ public final class HourlyCap {
      * /64, so an attacker could rotate addresses inside it); IPv4-mapped IPv6 (::ffff:a.b.c.d) as the IPv4
      * address; missing or unparseable as "unknown". Only literals are parsed, never a DNS lookup: anything that
      * is not dotted-quad IPv4 or hex/colon IPv6 text is "unknown" before InetAddress sees it.
-     * 2026-11-10 00:07 +03 (onyx-fixes #1176, C3).
+     *
      */
     static String ipKey(String ip) {
         if (ip == null) return "unknown";
@@ -122,7 +119,7 @@ public final class HourlyCap {
 
     /**
      * Like {@link #tryTake}, but returns the key of the slot taken (for {@link #release}), or null when all are
-     * taken. 2026-11-09 23:53 +03 (onyx-fixes #1176, N2).
+     * taken.
      */
     public static String take(Store store, String scope, int max, long nowSeconds) {
         if (max < 1) return null;
@@ -149,7 +146,7 @@ public final class HourlyCap {
     /**
      * Give back a slot from {@link #take}: remove it, then lower the hint to it so the next take finds it. A racing
      * take may raise the hint again past the freed slot; that only skips a free slot (fewer SMS), never more.
-     * 2026-11-09 23:53 +03 (onyx-fixes #1176, N2).
+     *
      */
     public static void release(Store store, String slotKey, long nowSeconds) {
         store.release(slotKey);
@@ -174,7 +171,7 @@ public final class HourlyCap {
     /**
      * Take one slot in each scope, in order. Returns -1 when every slot was taken (their keys are added to
      * {@code taken}), or the index of the first scope that is full; then the slots this call took are released
-     * again, so a refused SMS uses no slot anywhere. 2026-11-09 23:53 +03 (onyx-fixes #1176, N1, N2).
+     * again, so a refused SMS uses no slot anywhere.
      */
     public static int takeAll(Store store, String[] scopes, int[] max, long nowSeconds, List<String> taken) {
         List<String> mine = new ArrayList<>();
@@ -198,7 +195,7 @@ public final class HourlyCap {
     /**
      * Release every slot in {@code taken} and clear the list. Best effort: a store error leaves that slot taken
      * (it expires with its hour), never throws. Returns how many could not be released.
-     * 2026-11-09 23:53 +03 (onyx-fixes #1176, N2).
+     *
      */
     public static int releaseAll(Store store, List<String> taken, long nowSeconds) {
         int failed = 0;

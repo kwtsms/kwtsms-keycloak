@@ -1,7 +1,4 @@
 // FILE:      build.gradle
-// CREATED:   2026-11-09 17:10 +03
-// TASK:      int-new W4
-// AUTHOR:    M Alhassoun
 // WHAT:      Builds the kwtSMS Keycloak provider as ONE jar: our classes plus kwtsms-java relocated to
 //            com.kwtsms.keycloak.lib, Keycloak APIs compileOnly (never inside the jar).
 // WHY:       Admins drop one file into providers/; relocation avoids a split package if another provider also
@@ -28,7 +25,7 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 17
 }
 
-// 2026-11-09 23:43 +03 (onyx-fixes #1176, K10): every dependency, kwtsms-java from JitPack included, is checked
+// every dependency, kwtsms-java from JitPack included, is checked
 // against gradle/verification-metadata.xml (SHA-256). After a dependency change, refresh it with:
 //   ./gradlew --write-verification-metadata sha256 build   and review the diff before committing.
 repositories {

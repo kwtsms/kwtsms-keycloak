@@ -1,8 +1,5 @@
 /*
  * FILE:      src/test/java/com/kwtsms/keycloak/SmsCodeTest.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      Unit tests for code generation, hashing, constant-time compare, expiry, resend wait and TTL minutes.
  * WHY:       The security rules of the SMS code step must hold without a running Keycloak; no network.
  * USAGE:     ./gradlew test
@@ -40,7 +37,7 @@ class SmsCodeTest {
         assertThrows(IllegalArgumentException.class, () -> SmsCode.generate(0));
     }
 
-    // 2026-11-09 23:37 +03 (onyx-fixes #1176, K5, K7): keyed HMAC instead of plain SHA-256, and a length limit.
+    // keyed HMAC instead of plain SHA-256, and a length limit.
     private static final byte[] KEY = "test-key".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
     @Test
@@ -111,7 +108,7 @@ class SmsCodeTest {
         assertEquals(1, SmsCode.ttlMinutes(1));
     }
 
-    // 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): a page reload never sends another SMS while a code is live or inside the resend wait.
+    // a page reload never sends another SMS while a code is live or inside the resend wait.
     @Test
     void reloadKeepsTheCurrentCode() {
         long sent = 1_000_000L;
@@ -127,7 +124,7 @@ class SmsCodeTest {
         assertFalse(SmsCode.keepCurrentCode(false, sent + 1, expires, sent, wait));
     }
 
-    // 2026-11-10 00:07 +03 (onyx-fixes #1176, N2 remainder): a failed send keeps the resend wait, a reload inside it does not try again.
+    // a failed send keeps the resend wait, a reload inside it does not try again.
     @Test
     void failedSendKeepsTheResendWait() {
         long sent = 1_000_000L;

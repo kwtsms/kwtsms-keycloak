@@ -1,8 +1,5 @@
 /*
  * FILE:      src/main/java/com/kwtsms/keycloak/SmsCodeAuthenticatorFactory.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      Registers the "kwtSMS SMS code" authenticator (id kwtsms-sms-code) with Keycloak: requirement
  *            choices, the step settings shown in the admin console, and the kwtSMS API username and password
  *            read from the provider SPI config (never from the step config).
@@ -37,7 +34,7 @@ public class SmsCodeAuthenticatorFactory implements AuthenticatorFactory {
 
     private static final Logger LOG = Logger.getLogger(SmsCodeAuthenticatorFactory.class);
 
-    // 2026-11-09 23:37 +03 (onyx-fixes #1176, K11): ALTERNATIVE removed. Next to other factors it made SMS the
+    // ALTERNATIVE removed. Next to other factors it made SMS the
     // weakest choice, and a user without a phone failed instead of being skipped. Use Required after the password.
     private static final AuthenticationExecutionModel.Requirement[] REQUIREMENTS = {
             AuthenticationExecutionModel.Requirement.REQUIRED,
@@ -56,7 +53,7 @@ public class SmsCodeAuthenticatorFactory implements AuthenticatorFactory {
             .helpText("Added in front of local numbers of 8 digits or fewer written without + or 00.")
             .type(ProviderConfigProperty.STRING_TYPE).defaultValue(StepSettings.DEF_COUNTRY_CODE).add()
             .property().name(StepSettings.ALLOWED_COUNTRY_CODES).label("Allowed country codes")
-            // 2026-11-09 23:37 +03 (onyx-fixes #1176, K4): no "*" any more; an explicit list is required.
+            // no "*" any more; an explicit list is required.
             .helpText("Comma separated, for example 965 or 965, 966. Codes are sent only to numbers that start with "
                     + "one of these. There is no 'all countries' value: an empty list sends no codes.")
             .type(ProviderConfigProperty.STRING_TYPE).defaultValue(StepSettings.DEF_ALLOWED).add()
@@ -73,20 +70,20 @@ public class SmsCodeAuthenticatorFactory implements AuthenticatorFactory {
             .helpText("Wrong codes allowed in one login before the login fails, 1 to 10.")
             .type(ProviderConfigProperty.STRING_TYPE).defaultValue(Integer.toString(StepSettings.DEF_MAX_ATTEMPTS)).add()
             .property().name(StepSettings.MAX_PER_HOUR).label("Max SMS per user per hour")
-            // 2026-11-09 23:37 +03 (onyx-fixes #1176, K3): counted per clock hour in server storage.
+            // counted per clock hour in server storage.
             .helpText("SMS codes one user can receive in one clock hour, 1 to 50. A user who reaches it can log in "
                     + "again when the hour ends.")
             .type(ProviderConfigProperty.STRING_TYPE).defaultValue(Integer.toString(StepSettings.DEF_MAX_PER_HOUR)).add()
-            // 2026-11-09 23:37 +03 (onyx-fixes #1176, K3): realm-wide ceiling against cost from many stolen passwords.
+            // realm-wide ceiling against cost from many stolen passwords.
             .property().name(StepSettings.MAX_PER_REALM_HOUR).label("Max SMS per realm per hour")
             .helpText("SMS codes the whole realm can send in one clock hour, all users together, 1 to 10000. "
                     + "When it is reached nobody gets a code until the hour ends; the server log says so.")
             .type(ProviderConfigProperty.STRING_TYPE).defaultValue(Integer.toString(StepSettings.DEF_MAX_PER_REALM_HOUR)).add()
-            // 2026-11-09 23:53 +03 (onyx-fixes #1176, N1): per-IP throttle so one address cannot use up the realm ceiling.
+            // per-IP throttle so one address cannot use up the realm ceiling.
             .property().name(StepSettings.MAX_PER_IP_HOUR).label("Max SMS per IP per hour")
             .helpText("SMS codes one client IP address can get in one clock hour, all users together, 1 to 10000. "
                     + "Behind a reverse proxy, set Keycloak's proxy-headers option so this is the real client IP. "
-                    // 2026-11-10 00:07 +03 (onyx-fixes #1176, C1, C3): CGNAT hint and the IPv6 /64 key.
+                    // CGNAT hint and the IPv6 /64 key.
                     + "Mobile networks put many customers on one address: for a public consumer realm use 200 to 500. "
                     + "IPv6 clients are counted by their /64 network.")
             .type(ProviderConfigProperty.STRING_TYPE).defaultValue(Integer.toString(StepSettings.DEF_MAX_PER_IP_HOUR)).add()

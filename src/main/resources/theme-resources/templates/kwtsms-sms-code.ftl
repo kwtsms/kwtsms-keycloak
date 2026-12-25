@@ -1,8 +1,5 @@
 <#--
 FILE:      src/main/resources/theme-resources/templates/kwtsms-sms-code.ftl
-CREATED:   2026-11-09 17:13 +03
-TASK:      int-new W4
-AUTHOR:    M Alhassoun
 WHAT:      Login page that asks for the SMS code, with a Sign In button and a Resend code button.
 WHY:       Rendered by SmsCodeAuthenticator through context.form().createForm(); theme-resources/templates in a
            provider jar are available to every login theme. Written with the base template macros and kc* classes

@@ -1,8 +1,5 @@
 /*
  * FILE:      src/main/java/com/kwtsms/keycloak/MessageTemplate.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      Picks the English or Arabic SMS template by locale and fills {code}, {ttl_minutes}, {ttl_text} and {realm}.
  * WHY:       Users whose Keycloak locale is Arabic get the SMS in Arabic; everyone else gets English.
  * USAGE:     String t = MessageTemplate.pick(locale, s.templateEn, s.templateAr);

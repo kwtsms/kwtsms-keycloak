@@ -1,8 +1,5 @@
 /*
  * FILE:      src/main/java/com/kwtsms/keycloak/StepSettings.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      The non-secret settings of one "kwtSMS SMS code" step: config keys, defaults, and parsing from the
  *            admin console config map, with every number clamped to a safe range.
  * WHY:       One place for keys and defaults, used by the factory (admin form) and the authenticator (runtime);
@@ -27,9 +24,9 @@ public final class StepSettings {
     public static final String RESEND_WAIT = "kwtsms.resend.wait.seconds";
     public static final String MAX_ATTEMPTS = "kwtsms.max.attempts";
     public static final String MAX_PER_HOUR = "kwtsms.max.sms.per.hour";
-    // 2026-11-09 23:37 +03 (onyx-fixes #1176, K3): realm-wide ceiling of SMS codes per clock hour, all users together.
+    // realm-wide ceiling of SMS codes per clock hour, all users together.
     public static final String MAX_PER_REALM_HOUR = "kwtsms.max.sms.per.realm.hour";
-    // 2026-11-09 23:53 +03 (onyx-fixes #1176, N1): SMS codes per client IP per clock hour, all users together.
+    // SMS codes per client IP per clock hour, all users together.
     public static final String MAX_PER_IP_HOUR = "kwtsms.max.sms.per.ip.hour";
     public static final String TEST_MODE = "kwtsms.test.mode";
     public static final String TEMPLATE_EN = "kwtsms.template.en";
@@ -44,8 +41,8 @@ public final class StepSettings {
     public static final int DEF_RESEND_WAIT = 180;
     public static final int DEF_MAX_ATTEMPTS = 5;
     public static final int DEF_MAX_PER_HOUR = 5;
-    public static final int DEF_MAX_PER_REALM_HOUR = 200; // 2026-11-09 23:37 +03 (onyx-fixes #1176, K3)
-    public static final int DEF_MAX_PER_IP_HOUR = 100; // 2026-11-09 23:53 +03 (onyx-fixes #1176, N1); 2026-11-10 00:07 +03 (C1): 20 -> 100, mobile CGNAT shares one IP
+    public static final int DEF_MAX_PER_REALM_HOUR = 200;
+    public static final int DEF_MAX_PER_IP_HOUR = 100; // mobile CGNAT shares one IP
     public static final String DEF_TEMPLATE_EN = "Your {realm} SMS code is {code}. It expires in {ttl_text}.";
     public static final String DEF_TEMPLATE_AR = "رمز التحقق لدخول {realm}: {code}، صالح لمدة {ttl_text}.";
 
@@ -57,8 +54,8 @@ public final class StepSettings {
     public final int resendWaitSeconds;
     public final int maxAttempts;
     public final int maxPerHour;
-    public final int maxPerRealmHour; // 2026-11-09 23:37 +03 (onyx-fixes #1176, K3)
-    public final int maxPerIpHour; // 2026-11-09 23:53 +03 (onyx-fixes #1176, N1)
+    public final int maxPerRealmHour;
+    public final int maxPerIpHour;
     public final boolean testMode;
     public final String templateEn;
     public final String templateAr;
@@ -73,9 +70,9 @@ public final class StepSettings {
         resendWaitSeconds = number(c, RESEND_WAIT, DEF_RESEND_WAIT, 30, 3600);
         maxAttempts = number(c, MAX_ATTEMPTS, DEF_MAX_ATTEMPTS, 1, 10);
         maxPerHour = number(c, MAX_PER_HOUR, DEF_MAX_PER_HOUR, 1, 50);
-        // 2026-11-09 23:37 +03 (onyx-fixes #1176, K3): 1 to 10000; a typo can lower the ceiling but never remove it.
+        // 1 to 10000; a typo can lower the ceiling but never remove it.
         maxPerRealmHour = number(c, MAX_PER_REALM_HOUR, DEF_MAX_PER_REALM_HOUR, 1, 10000);
-        // 2026-11-09 23:53 +03 (onyx-fixes #1176, N1): 1 to 10000, like the realm ceiling.
+        // 1 to 10000, like the realm ceiling.
         maxPerIpHour = number(c, MAX_PER_IP_HOUR, DEF_MAX_PER_IP_HOUR, 1, 10000);
         testMode = "true".equalsIgnoreCase(text(c, TEST_MODE, "false"));
         templateEn = text(c, TEMPLATE_EN, DEF_TEMPLATE_EN);
@@ -111,7 +108,7 @@ public final class StepSettings {
     }
 
     /**
-     * "965, 966" to [965, 966]. 2026-11-09 23:37 +03 (onyx-fixes #1176, K4): "*" no longer means every country; it and any
+     * "965, 966" to [965, 966]. "*" no longer means every country; it and any
      * value without digits give an empty list, and an empty list allows no country (the step fails closed).
      */
     static List<String> list(String s) {
