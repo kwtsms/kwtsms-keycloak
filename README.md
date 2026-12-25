@@ -174,6 +174,9 @@ kwtSMS account. Turn test mode off before real users log in.
 
 ## Arabic
 
+Switch it on first: in **Realm settings > Localization** turn on **Internationalization** and add Arabic to
+**Supported locales**. It is off in a new realm, and then every user gets the code page and the SMS in English.
+
 The code page and its messages come in English and Arabic; Keycloak shows Arabic right to left when the user's
 language is Arabic. Arabic SMS are sent as Unicode: one SMS page holds 70 Arabic characters, against 160 English
 ones. Codes typed with Arabic digits are accepted.
