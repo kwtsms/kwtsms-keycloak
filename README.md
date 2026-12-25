@@ -24,7 +24,7 @@ free API testing and credits that do not expire.
 - The code goes to the mobile number stored on the user (attribute `phone_number`, or any attribute you choose,
   for example `mobile` from LDAP or Active Directory).
 - Code page with a Resend code button, in English and Arabic.
-- SMS text in English or Arabic, chosen by the user's language, with `{code}`, `{ttl_minutes}` and `{realm}`.
+- SMS text in English or Arabic, chosen by the user's language, with `{code}`, `{ttl_text}` (for example "5 minutes"), `{ttl_minutes}` (the number only) and `{realm}`.
 
 **Security**
 - Random codes, kept only as a hash, single use, with a lifetime you set.
@@ -124,8 +124,8 @@ the phone number in plain text); keep it that way if you build your own version.
 | Max SMS per IP per hour | 100 | 1 to 10000, all users on one client IP address together, per clock hour. IPv6 clients count by their /64 network. See [Mobile networks (CGNAT)](#mobile-networks-cgnat). |
 | Max SMS per realm per hour | 200 | 1 to 10000, all users together, per clock hour. |
 | Test mode | off | Messages are queued, not delivered. |
-| SMS template (English) | `Your {realm} SMS code is {code}. It expires in {ttl_minutes} minutes.` | |
-| SMS template (Arabic) | `رمز التحقق لدخول {realm}: {code}. مدة الصلاحية (بالدقائق): {ttl_minutes}` | Used for users whose language is Arabic. |
+| SMS template (English) | `Your {realm} SMS code is {code}. It expires in {ttl_text}.` | |
+| SMS template (Arabic) | `رمز التحقق لدخول {realm}: {code}، صالح لمدة {ttl_text}.` | Used for users whose language is Arabic. |
 
 ### Limits and stolen passwords
 

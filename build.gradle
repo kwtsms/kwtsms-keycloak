@@ -15,7 +15,7 @@ plugins {
 }
 
 group = 'com.kwtsms'
-version = '0.1.0'
+version = '0.1.1'
 
 def keycloakVersion = '26.8.2'
 

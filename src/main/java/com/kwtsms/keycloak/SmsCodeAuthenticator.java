@@ -114,7 +114,8 @@ public class SmsCodeAuthenticator implements Authenticator {
         if (params.containsKey(FIELD_RESEND)) {
             long waitLeft = SmsCode.resendWaitLeft(now, longNote(auth, NOTE_SENT), s.resendWaitSeconds);
             if (waitLeft > 0) {
-                context.challenge(form(context, s).setError(MSG_RESEND_WAIT, Long.toString(waitLeft)).createForm(TEMPLATE));
+                context.challenge(form(context, s).setError(MSG_RESEND_WAIT, Long.toString(waitLeft),
+                        MessageTemplate.arabicSeconds(waitLeft)).createForm(TEMPLATE));
                 return;
             }
             String reason = sendNewCode(context, s, now);
@@ -216,7 +217,7 @@ public class SmsCodeAuthenticator implements Authenticator {
             String realmName = realm.getDisplayName() != null && !realm.getDisplayName().isEmpty()
                     ? realm.getDisplayName() : realm.getName();
             String text = MessageTemplate.render(MessageTemplate.pick(locale, s.templateEn, s.templateAr), code,
-                    SmsCode.ttlMinutes(s.ttlSeconds), realmName);
+                    SmsCode.ttlMinutes(s.ttlSeconds), realmName, MessageTemplate.isArabic(locale));
             r = sender.send(number, text, s.senderId, s.testMode);
         } catch (RuntimeException e) {
             // 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): nothing was sent, give the slots back.

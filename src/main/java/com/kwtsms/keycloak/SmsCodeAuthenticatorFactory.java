@@ -95,10 +95,10 @@ public class SmsCodeAuthenticatorFactory implements AuthenticatorFactory {
                     + "them and holds their credits until you delete them from the Sending Queue. For testing only.")
             .type(ProviderConfigProperty.BOOLEAN_TYPE).defaultValue("false").add()
             .property().name(StepSettings.TEMPLATE_EN).label("SMS template (English)")
-            .helpText("Placeholders: {code} {ttl_minutes} {realm}.")
+            .helpText("Placeholders: {code} {ttl_text} {ttl_minutes} {realm}.")
             .type(ProviderConfigProperty.STRING_TYPE).defaultValue(StepSettings.DEF_TEMPLATE_EN).add()
             .property().name(StepSettings.TEMPLATE_AR).label("SMS template (Arabic)")
-            .helpText("Used when the user's language is Arabic. Placeholders: {code} {ttl_minutes} {realm}.")
+            .helpText("Used when the user's language is Arabic. Placeholders: {code} {ttl_text} {ttl_minutes} {realm}.")
             .type(ProviderConfigProperty.STRING_TYPE).defaultValue(StepSettings.DEF_TEMPLATE_AR).add()
             .build();
 
