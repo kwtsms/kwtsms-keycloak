@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Arabic code page: "رقم الجوال" for the mobile number, the same word as in the kwtSMS account.
+
 ## [0.1.1] - 2026-12-26
 
 ### Changed
