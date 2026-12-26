@@ -1,8 +1,5 @@
 /*
  * FILE:      src/test/java/com/kwtsms/keycloak/PhoneRulesTest.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      Unit tests for phone resolution (default country code, kwtSMS validation), the country allowlist and masking.
  * WHY:       The security rules of the SMS code step must hold without a running Keycloak; no network.
  * USAGE:     ./gradlew test
@@ -51,13 +48,13 @@ class PhoneRulesTest {
         assertTrue(PhoneRules.allowed("96550000001", List.of("965")));
         assertFalse(PhoneRules.allowed("966500000001", List.of("965")));
         assertTrue(PhoneRules.allowed("966500000001", List.of("965", "966")));
-        // 2026-11-09 23:37 +03 (onyx-fixes #1176, K4): an empty or missing list allows nothing.
+        // an empty or missing list allows nothing.
         assertFalse(PhoneRules.allowed("447700900001", List.of()));
         assertFalse(PhoneRules.allowed("447700900001", null));
         assertFalse(PhoneRules.allowed(null, List.of("965")));
     }
 
-    // 2026-11-09 23:37 +03 (onyx-fixes #1176, K8): first 3 and last 2 digits only.
+    // first 3 and last 2 digits only.
     @Test
     void maskKeepsFirstThreeAndLastTwo() {
         assertEquals("965******01", PhoneRules.mask("96550000001"));

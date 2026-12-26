@@ -1,8 +1,5 @@
 /*
  * FILE:      src/main/java/com/kwtsms/keycloak/SmsCodeAuthenticator.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      The "kwtSMS SMS code" authenticator: sends a one-time code by SMS to the phone number in a user
  *            attribute, shows the code form (with a resend button), and checks the code.
  * WHY:       SMS second factor for Keycloak through a Kuwaiti gateway, with Arabic messages, abuse limits and
@@ -11,8 +8,8 @@
  *            Password Form. Form fields: "kwtsms_code" (the code) and "resend" (button).
  * DEPENDS:   Keycloak 26.x server SPI (provided by the server), KwtsmsSender, StepSettings, SmsCode, HourlyCap,
  *            PhoneRules, MessageTemplate; template theme-resources/templates/kwtsms-sms-code.ftl;
- *            KeycloakSession.singleUseObjects() for the hourly caps (2026-11-09 23:37 +03, onyx-fixes #1176).
- *            2026-11-09 23:53 +03 (onyx-fixes #1176, N1): the client IP from context.getConnection() for the per-IP throttle.
+ *            KeycloakSession.singleUseObjects() for the hourly caps.
+ *            the client IP from context.getConnection() for the per-IP throttle.
  */
 package com.kwtsms.keycloak;
 
@@ -60,7 +57,7 @@ public class SmsCodeAuthenticator implements Authenticator {
     static final String MSG_RESEND_WAIT = "kwtsmsResendWait";
     static final String MSG_RESENT = "kwtsmsCodeResent";
 
-    /** 2026-11-09 23:53 +03 (onyx-fixes #1176, N1): fixed text of the error line to alert on; documented in README. Never change it. */
+    /** fixed text of the error line to alert on; documented in README. Never change it. */
     static final String REALM_CEILING_LOG = "kwtSMS SMS code: realm SMS ceiling reached";
 
     private final KwtsmsSender sender;
@@ -80,13 +77,13 @@ public class SmsCodeAuthenticator implements Authenticator {
         long now = now();
         String hash = auth.getAuthNote(NOTE_HASH);
         // A page reload must not send another SMS: reuse a live code, or one still inside the resend wait.
-        // 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): the rule is SmsCode.keepCurrentCode, covered by SmsCodeTest.
+        // the rule is SmsCode.keepCurrentCode, covered by SmsCodeTest.
         if (SmsCode.keepCurrentCode(hash != null, now, longNote(auth, NOTE_EXPIRES), longNote(auth, NOTE_SENT),
                 s.resendWaitSeconds)) {
             context.challenge(form(context, s).createForm(TEMPLATE));
             return;
         }
-        // 2026-11-10 00:07 +03 (onyx-fixes #1176, N2 remainder): a failed send keeps the resend wait too, so a
+        // a failed send keeps the resend wait too, so a
         // reload right after it shows the error again instead of trying another SMS.
         if (SmsCode.holdAfterFailedSend(hash != null, now, longNote(auth, NOTE_SENT), s.resendWaitSeconds)) {
             failClosed(context, "resend_wait_after_failure");
@@ -114,7 +111,8 @@ public class SmsCodeAuthenticator implements Authenticator {
         if (params.containsKey(FIELD_RESEND)) {
             long waitLeft = SmsCode.resendWaitLeft(now, longNote(auth, NOTE_SENT), s.resendWaitSeconds);
             if (waitLeft > 0) {
-                context.challenge(form(context, s).setError(MSG_RESEND_WAIT, Long.toString(waitLeft)).createForm(TEMPLATE));
+                context.challenge(form(context, s).setError(MSG_RESEND_WAIT, Long.toString(waitLeft),
+                        MessageTemplate.arabicSeconds(waitLeft)).createForm(TEMPLATE));
                 return;
             }
             String reason = sendNewCode(context, s, now);
@@ -143,7 +141,7 @@ public class SmsCodeAuthenticator implements Authenticator {
             return;
         }
 
-        // 2026-11-09 23:37 +03 (onyx-fixes #1176, K5, K7): keyed hash, and input longer than the code is rejected.
+        // keyed hash, and input longer than the code is rejected.
         byte[] key = sender == null || !sender.hasCredentials() ? null : sender.codeKey();
         if (SmsCode.matches(params.getFirst(FIELD_CODE), hash, key, s.codeLength)) {
             clearCode(auth);
@@ -189,9 +187,9 @@ public class SmsCodeAuthenticator implements Authenticator {
         context.getEvent().detail("kwtsms_number", PhoneRules.mask(number));
         if (!PhoneRules.allowed(number, s.allowedCountryCodes)) return "country_not_allowed";
 
-        // 2026-11-09 23:37 +03 (onyx-fixes #1176, K1, K2, K3): caps live in server-side storage, not in a user
+        // caps live in server-side storage, not in a user
         // attribute; a slot is claimed atomically BEFORE the send, so parallel logins cannot pass together.
-        // 2026-11-09 23:53 +03 (onyx-fixes #1176, N1, N2): user, then client IP, then realm; the slots taken
+        // user, then client IP, then realm; the slots taken
         // are kept in `taken` so they can be given back when no SMS goes out.
         HourlyCap.Store store;
         try {
@@ -204,7 +202,7 @@ public class SmsCodeAuthenticator implements Authenticator {
         List<String> taken = new ArrayList<>();
         String capped = takeSlots(store, realm, user, clientIp(context), s, now, taken);
         if (capped != null) return capped;
-        // 2026-11-10 00:07 +03 (onyx-fixes #1176, N2 remainder): record the attempt time before the send, so a
+        // record the attempt time before the send, so a
         // failed send also starts the resend wait (see SmsCode.holdAfterFailedSend in authenticate).
         context.getAuthenticationSession().setAuthNote(NOTE_SENT, Long.toString(now));
 
@@ -216,17 +214,17 @@ public class SmsCodeAuthenticator implements Authenticator {
             String realmName = realm.getDisplayName() != null && !realm.getDisplayName().isEmpty()
                     ? realm.getDisplayName() : realm.getName();
             String text = MessageTemplate.render(MessageTemplate.pick(locale, s.templateEn, s.templateAr), code,
-                    SmsCode.ttlMinutes(s.ttlSeconds), realmName);
+                    SmsCode.ttlMinutes(s.ttlSeconds), realmName, MessageTemplate.isArabic(locale));
             r = sender.send(number, text, s.senderId, s.testMode);
         } catch (RuntimeException e) {
-            // 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): nothing was sent, give the slots back.
+            // nothing was sent, give the slots back.
             giveBack(store, taken, now, realm);
             throw e;
         }
         if (!r.ok) {
-            // 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): a kwtSMS outage must not use up the hour's slots
+            // a kwtSMS outage must not use up the hour's slots
             // and lock users out.
-            // 2026-11-10 00:00 +03 (onyx-fixes #1176): give slots back only on a definite API refusal (ERRxxx: the
+            // give slots back only on a definite API refusal (ERRxxx: the
             // SMS was not sent). A timeout or connection error (EXCEPTION_*) may still have delivered it, so those
             // slots stay taken; otherwise retries during an outage would bypass the caps.
             if (r.errorCode != null && r.errorCode.startsWith("ERR")) giveBack(store, taken, now, realm);
@@ -237,10 +235,10 @@ public class SmsCodeAuthenticator implements Authenticator {
         }
 
         AuthenticationSessionModel auth = context.getAuthenticationSession();
-        auth.setAuthNote(NOTE_HASH, SmsCode.hash(sender.codeKey(), code)); // 2026-11-09 23:37 +03 (onyx-fixes #1176, K5)
+        auth.setAuthNote(NOTE_HASH, SmsCode.hash(sender.codeKey(), code));
         auth.setAuthNote(NOTE_EXPIRES, Long.toString(now + s.ttlSeconds));
         auth.setAuthNote(NOTE_SENT, Long.toString(now));
-        // 2026-11-09 23:37 +03 (onyx-fixes #1176, K1): the user attribute write (kwtsms_sms_sent) is gone; the slot
+        // the user attribute write (kwtsms_sms_sent) is gone; the slot
         // was taken in takeSlots before the send.
 
         context.getEvent().detail("kwtsms_result", "sent").detail("kwtsms_test_mode", Boolean.toString(s.testMode));
@@ -255,7 +253,7 @@ public class SmsCodeAuthenticator implements Authenticator {
      * so one address that hits its own limit never reaches the realm ceiling. Returns null when all three are
      * taken for this SMS (their keys are in {@code taken}), or a reason; on a refusal no slot stays taken.
      * Fails closed: if the store throws, no SMS is sent.
-     * 2026-11-09 23:37 +03 (onyx-fixes #1176, K1, K2, K3); 2026-11-09 23:53 +03 (onyx-fixes #1176, N1, N2): IP scope, release on refusal,
+     * IP scope, release on refusal,
      * fixed realm ceiling log text.
      */
     static String takeSlots(HourlyCap.Store store, RealmModel realm, UserModel user, String ip, StepSettings s,
@@ -289,7 +287,7 @@ public class SmsCodeAuthenticator implements Authenticator {
 
     /**
      * Release the slots of an SMS that was not sent; a store error only leaves them taken.
-     * 2026-11-09 23:53 +03 (onyx-fixes #1176, N2).
+     *
      */
     private static void giveBack(HourlyCap.Store store, List<String> taken, long now, RealmModel realm) {
         int failed = HourlyCap.releaseAll(store, taken, now);
@@ -301,7 +299,7 @@ public class SmsCodeAuthenticator implements Authenticator {
 
     /**
      * The client address Keycloak sees. Behind a reverse proxy it is the proxy's address unless Keycloak's
-     * proxy-headers option is set. 2026-11-09 23:53 +03 (onyx-fixes #1176, N1).
+     * proxy-headers option is set.
      */
     private static String clientIp(AuthenticationFlowContext context) {
         try {
@@ -315,7 +313,7 @@ public class SmsCodeAuthenticator implements Authenticator {
      * Keycloak's SingleUseObjectProvider as the cap store: users cannot read or edit it, it does not touch user
      * storage (works for LDAP and other federated users), and on Infinispan putIfAbsent is a single cluster-wide
      * operation. Keys never end in ".revoked", so the revoked-token persister is never involved.
-     * 2026-11-09 23:37 +03 (onyx-fixes #1176, K1, K2).
+     *
      */
     static HourlyCap.Store store(SingleUseObjectProvider p) {
         if (p == null) throw new IllegalStateException("no SingleUseObjectProvider");
@@ -331,7 +329,7 @@ public class SmsCodeAuthenticator implements Authenticator {
                 return m == null ? null : m.get("n");
             }
 
-            // 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): give back a slot of an SMS that was not sent.
+            // give back a slot of an SMS that was not sent.
             @Override
             public void release(String key) {
                 p.remove(key);
@@ -346,7 +344,7 @@ public class SmsCodeAuthenticator implements Authenticator {
 
     /**
      * One generic message for every send problem (no account enumeration); the reason goes to logs and events.
-     * 2026-11-09 23:37 +03 (onyx-fixes #1176, K3): a soft stop. It used to be failure(), which Keycloak counts as a
+     * a soft stop. It used to be failure(), which Keycloak counts as a
      * failed login for brute-force detection, so someone with a stolen password could get the real user locked
      * out. Now it is a challenge: the error page is shown, nothing is counted, and the step is tried again on the
      * next request (a capped user can log in once the hour ends, never later). Wrong codes still count.

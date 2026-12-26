@@ -1,14 +1,11 @@
 /*
  * FILE:      src/main/java/com/kwtsms/keycloak/SmsCode.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      SMS code primitives: SecureRandom digit codes, SHA-256 hashing, constant-time compare, expiry and
  *            resend-wait arithmetic.
  * WHY:       Only the hash of a code is kept in the authentication session; comparing in constant time and
  *            keeping the time rules in pure functions makes them unit-testable without Keycloak.
  * USAGE:     String code = SmsCode.generate(6); String h = SmsCode.hash(key, code); SmsCode.matches(input, h, key, 6);
- *            (2026-11-09 23:37 +03, onyx-fixes #1176: keyed HMAC and a length limit, findings K5 and K7)
+ *            (keyed HMAC and a length limit)
  * DEPENDS:   Java 17 only.
  */
 package com.kwtsms.keycloak;
@@ -41,7 +38,7 @@ public final class SmsCode {
 
     /**
      * Lower-case hex HMAC-SHA256 of the code (UTF-8) under {@code key}.
-     * 2026-11-09 23:37 +03 (onyx-fixes #1176, K5): was a plain SHA-256, which anyone reading the session store
+     * was a plain SHA-256, which anyone reading the session store
      * could reverse in microseconds (10^6 codes). The key is a server secret that is not in the session store
      * (KwtsmsSender.codeKey, derived from the API login in the server config), so a dump alone is not enough.
      */
@@ -65,7 +62,7 @@ public final class SmsCode {
     /**
      * True when the typed code hashes to the stored hash. The input is trimmed and Arabic-Indic or Persian
      * digits are read as Latin digits (phones with an Arabic keyboard). Hashes are compared in constant time.
-     * 2026-11-09 23:37 +03 (onyx-fixes #1176, K7): input longer than {@code maxLength} (after trim) is rejected
+     * input longer than {@code maxLength} (after trim) is rejected
      * before any work, so an oversized form value is never processed.
      */
     public static boolean matches(String input, String storedHash, byte[] key, int maxLength) {
@@ -96,7 +93,7 @@ public final class SmsCode {
     /**
      * True when the last send attempt failed (no code is held) and its resend wait is still running: a page
      * reload must not try another SMS until the wait is over.
-     * 2026-11-10 00:07 +03 (onyx-fixes #1176, N2 remainder).
+     *
      */
     public static boolean holdAfterFailedSend(boolean hasCode, long nowSeconds, long lastSentSeconds, int waitSeconds) {
         return !hasCode && lastSentSeconds > 0 && resendWaitLeft(nowSeconds, lastSentSeconds, waitSeconds) > 0;
@@ -105,7 +102,7 @@ public final class SmsCode {
     /**
      * True when the step must show the form again without sending: a code exists and is still live, or the resend
      * wait is not over. A page reload must never send another SMS.
-     * 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): moved out of SmsCodeAuthenticator.authenticate so it is tested.
+     * moved out of SmsCodeAuthenticator.authenticate so it is tested.
      */
     public static boolean keepCurrentCode(boolean hasCode, long nowSeconds, long expiresAtSeconds, long lastSentSeconds,
                                           int waitSeconds) {

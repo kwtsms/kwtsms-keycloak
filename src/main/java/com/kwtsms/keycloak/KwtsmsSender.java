@@ -1,8 +1,5 @@
 /*
  * FILE:      src/main/java/com/kwtsms/keycloak/KwtsmsSender.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4
- * AUTHOR:    M Alhassoun
  * WHAT:      Sends one SMS through the kwtSMS API with the bundled kwtsms-java client and returns a small result
  *            (ok, error code, message id) without the credentials.
  * WHY:       Keeps the HTTP call, message cleaning and error mapping in the shared client library; the
@@ -37,7 +34,7 @@ public class KwtsmsSender {
     }
 
     /**
-     * 2026-11-09 23:37 +03 (onyx-fixes #1176, K5): HMAC key for SMS code hashes, SHA-256 of a fixed label plus the
+     * HMAC key for SMS code hashes, SHA-256 of a fixed label plus the
      * API login. It comes from the server config, so it is the same on every cluster node and is never in the
      * session store or the database. Never logged. Changing the API password only invalidates codes in flight.
      */

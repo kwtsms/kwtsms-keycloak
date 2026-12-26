@@ -1,14 +1,11 @@
 /*
  * FILE:      src/test/java/com/kwtsms/keycloak/HourlyCapTest.java
- * CREATED:   2026-11-09 17:13 +03
- * TASK:      int-new W4; rewritten onyx-fixes #1176
- * AUTHOR:    M Alhassoun
  * WHAT:      Unit tests for the server-side hourly SMS caps (per user, per realm) against a fake store with an
  *            atomic putIfAbsent and expiry, including parallel callers and a failing store.
- * WHY:       2026-11-09 23:37 +03 (onyx-fixes #1176, K1, K2, K3): the cap moved from a user attribute to Keycloak's
+ * WHY:       the cap moved from a user attribute to Keycloak's
  *            SingleUseObjectProvider; its rules must hold without a running Keycloak; no network.
- *            2026-11-09 23:53 +03 (onyx-fixes #1176, N1, N2): per-IP throttle, takeAll in order, and slot release after a failed send.
- *            2026-11-10 00:07 +03 (onyx-fixes #1176, C3): IP key normalization (IPv6 /64, IPv4-mapped, unparseable).
+ *            per-IP throttle, takeAll in order, and slot release after a failed send.
+ *            IP key normalization (IPv6 /64, IPv4-mapped, unparseable).
  * USAGE:     ./gradlew test
  * DEPENDS:   JUnit 5.
  */
@@ -30,7 +27,7 @@ class HourlyCapTest {
     private static final long HOUR = 1_800_000_000L - Math.floorMod(1_800_000_000L, 3600L);
 
     /** Fake SingleUseObjectProvider: atomic claim, entries expire, a clock the test moves. */
-    // 2026-11-09 23:53 +03 (onyx-fixes #1176, N2): no longer final, two tests override one method to fail.
+    // no longer final, two tests override one method to fail.
     static class FakeStore implements HourlyCap.Store {
         final ConcurrentHashMap<String, Long> claims = new ConcurrentHashMap<>();
         final ConcurrentHashMap<String, String> hints = new ConcurrentHashMap<>();
@@ -66,7 +63,6 @@ class HourlyCapTest {
             hints.put(key, value);
         }
 
-        // 2026-11-09 23:53 +03 (onyx-fixes #1176, N2)
         @Override
         public void release(String key) {
             claims.remove(key);
@@ -212,7 +208,7 @@ class HourlyCapTest {
         assertEquals(3000, HourlyCap.secondsLeft(HOUR + 600));
     }
 
-    // 2026-11-09 23:53 +03 (onyx-fixes #1176, N1, N2): per-IP throttle and slot release.
+    // per-IP throttle and slot release.
 
     private static String[] scopes(String user, String ip) {
         return new String[] {HourlyCap.userScope("r1", user), HourlyCap.ipScope("r1", ip), HourlyCap.realmScope("r1")};
@@ -226,7 +222,7 @@ class HourlyCapTest {
         assertFalse(HourlyCap.ipScope("r1", "::1").endsWith(".revoked"));
     }
 
-    // 2026-11-10 00:07 +03 (onyx-fixes #1176, C3): IPv4 as is, IPv6 by /64, IPv4-mapped as IPv4, junk as "unknown".
+    // IPv4 as is, IPv6 by /64, IPv4-mapped as IPv4, junk as "unknown".
     @Test
     void ipKeyNormalizesAddresses() {
         assertEquals("203.0.113.7", HourlyCap.ipKey("203.0.113.7"));

@@ -1,5 +1,4 @@
 # FILE:    .github/workflows/ci.yml
-# CREATED: 2026-11-10 11:38 +03
 # WHAT:    Build and unit tests (Java 17) on every push and pull request; the jar is kept as an artifact.
 name: CI
 on:
