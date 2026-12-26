@@ -14,7 +14,7 @@ plugins {
 group = 'com.kwtsms'
 version = '0.1.1'
 
-def keycloakVersion = '26.8.2'
+def keycloakVersion = '26.8.3'
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(17) }
